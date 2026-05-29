@@ -1,0 +1,33 @@
+{
+  "summary": "Tested Servora frontend major-iteration features against preview URL. Sign-up flow, email-remember/prefill, FILTRERA button + filter screen persistence (localStorage 'jobFilters' with category/minPay/location/sort/premiumOnly), post-tab premium UI (button label '20 kr' / '30 kr', cost hint '20 kr + 10 kr för premium', NO 'Högre chans till mer betalt' text), edit-profile avatar picker (pick-avatar testID), and delete-job-btn code all WORK. CRITICAL GAP: Dark-mode toggle is NOT implemented on Profile UI (only useTheme import exists, no toggle component rendered, no 'Mörk/Dark/Tema' text/testID found) and the tab bar in app/(tabs)/_layout.tsx uses the static light-theme constant C from theme.tsx, so even if a toggle were added, tab-bar colors would NOT switch. MINOR: JobDetail useEffect dependency missing `token`, causing 'Jobb ej hittat' when /job/<id> is deep-linked / hard-refreshed before AuthContext restores token (works fine when navigated from within app). Backend was already 44/44 in previous iteration; no regressions observed during frontend integration testing.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "app/(tabs)/profile.tsx", "issue": "Dark-mode toggle UI is MISSING. useTheme is imported but never called and no toggle/switch element is rendered. testIDs on Profile screen are only: edit-profile, open-wallet-btn, friends-btn, signout-btn — no theme-toggle. Review explicitly required this feature.", "testID": "theme-toggle (missing)", "priority": "HIGH"},
+      {"component": "app/(tabs)/_layout.tsx", "issue": "Tab bar uses static light palette `C` from '@/src/theme' (line 17-19) instead of `useTheme().C`. Even after Profile dark-toggle is wired, the tab bar will NOT switch to dark colors. The review expects tab bar to change 'at minimum'.", "testID": "n/a", "priority": "HIGH"},
+      {"component": "app/job/[id].tsx", "issue": "useEffect(() => { load(); }, [id]) — `token` not in dependency array. On cold deep-link / hard refresh to /job/<id> while AuthContext is still restoring the token, load() fires with token=null, apiFetch throws 401, and the empty catch silently sets loading=false → screen shows 'Jobb ej hittat'. Repro: navigate directly to a valid job URL after login. Fix: add `token` to deps and/or wait until token is non-null before calling load().", "testID": "delete-job-btn", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_servora_features.py", "/app/backend/tests/test_jobs_posting_cost_and_delete.py"],
+  "action_items": [
+    "Implement dark-mode toggle UI in app/(tabs)/profile.tsx: import useTheme(), render a Switch/TouchableOpacity with testID='theme-toggle' that calls setMode('dark'|'light'). Show 'Mörkt läge' label.",
+    "Convert app/(tabs)/_layout.tsx to call useTheme() and use the dynamic palette for tabBarActiveTintColor / tabBarInactiveTintColor / tabBarStyle (currently importing static `C` from theme).",
+    "Audit other screens (explore, post, filter, edit-profile, job/[id]) — they all import static `C` from '@/src/theme' so dark mode will only affect screens that switch to useTheme().",
+    "Fix job/[id].tsx useEffect dependency: change to `useEffect(() => { if(token) load(); }, [id, token])` and/or surface load errors instead of silently swallowing them so 'Jobb ej hittat' isn't a false negative."
+  ],
+  "critical_code_review_comments": [
+    "app/(tabs)/profile.tsx imports useTheme but never invokes it — dead import, plus orphan styles `settingRow` / `toggleSwitch` defined but unused. Either wire them up or remove.",
+    "app/job/[id].tsx load() uses empty catch (`catch {}`) which hides real failures (401, network) and produces a misleading 'Jobb ej hittat' UI state.",
+    "Tab bar styling is non-reactive to theme — uses module-level static color constants."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100% (44/44 prior iteration, not re-run)", "frontend": "78% (7 of 9 feature checks pass; dark-mode toggle missing; deep-link to /job/<id> broken)"},
+  "seed_data_creation": "Created throwaway accounts via UI signup (uit<timestamp>@test.se) and one test job through API for delete-button validation.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use test1@test.se / pass123 from /app/memory/test_credentials.md. Verified working features (no need to re-test unless code changes): sign-up→explore redirect, lastEmail prefill, FILTRERA→filter screen→jobFilters localStorage save, post-tab cost-label switching (20kr/30kr), no 'Högre chans till mer betalt' text, edit-profile pick-avatar testID, delete-job-btn renders for own open jobs when navigated from within app. Open items to re-verify after fix: (1) profile screen has 'theme-toggle' testID; (2) clicking it actually mutates tab bar background color (compute computedStyle of [role=tablist] or tab container before & after); (3) deep-linking /job/<id> after login no longer shows 'Jobb ej hittat'.",
+  "rca_of_issue": "Dark-mode: Theme infrastructure (ThemeProvider, useTheme in src/theme.tsx) exists and is mounted in root _layout, but UI consumers were never wired. Profile screen has the useTheme import only; no Switch/Pressable renders. Tab bar uses module-level light-mode `C` constant. -- JobDetail deep-link: useEffect omits `token` from deps; AuthContext restores token asynchronously from storage; load() runs once with null token, hits 401, swallowed by try/catch, loading flips false → shows fallback 'Jobb ej hittat'. Fix is to gate load() on token presence and include token in deps."
+}

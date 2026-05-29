@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Image, ScrollView, ActivityIndicator } from "react-native";
-import MapView, { Marker, PROVIDER_DEFAULT } from "react-native-maps";
+import { View, Text, StyleSheet, TouchableOpacity, Image, ScrollView, ActivityIndicator, Platform } from "react-native";
+import { MapView, Marker, PROVIDER_DEFAULT } from "@/src/components/Map";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -64,7 +64,13 @@ export default function MapScreen() {
       </ScrollView>
 
       <View style={{ flex: 1 }}>
-        {loading ? <ActivityIndicator style={{ marginTop: 40 }} color={C.accent} /> : (
+        {Platform.OS === "web" ? (
+          <View style={s.webFallback}>
+            <Ionicons name="map-outline" size={64} color={C.textSub} />
+            <Text style={s.webText}>Kartan visas i Expo Go-appen på din telefon</Text>
+            <Text style={s.webSub}>{jobs.length} jobb tillgängliga · {jobs.filter(j => j.is_premium).length} premium</Text>
+          </View>
+        ) : loading ? <ActivityIndicator style={{ marginTop: 40 }} color={C.accent} /> : (
           <MapView
             provider={PROVIDER_DEFAULT}
             style={{ flex: 1 }}
@@ -137,4 +143,7 @@ const s = StyleSheet.create({
   sheetTitle: { fontSize: 15, fontWeight: "800", color: C.text, marginTop: 2 },
   sheetLoc: { fontSize: 12, color: C.textSub, marginTop: 2 },
   closeBtn: { position: "absolute", top: -6, right: -6, width: 26, height: 26, borderRadius: 13, backgroundColor: C.text, alignItems: "center", justifyContent: "center" },
+  webFallback: { flex: 1, alignItems: "center", justifyContent: "center", padding: 40, gap: 12 },
+  webText: { fontSize: 16, fontWeight: "700", color: C.text, textAlign: "center" },
+  webSub: { fontSize: 13, color: C.textSub, textAlign: "center" },
 });

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from "react-native";
-import MapView, { Marker, PROVIDER_DEFAULT, Region } from "react-native-maps";
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Platform } from "react-native";
+import { MapView, Marker, PROVIDER_DEFAULT } from "@/src/components/Map";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -56,7 +56,7 @@ export default function JobMap() {
 
   if (loading || !job) return <View style={s.center}><ActivityIndicator color={C.accent} /></View>;
 
-  const region: Region = {
+  const region: any = {
     latitude: job.lat,
     longitude: job.lng,
     latitudeDelta: 0.05,
@@ -72,17 +72,21 @@ export default function JobMap() {
       </View>
 
       <MapView provider={PROVIDER_DEFAULT} style={{ flex: 1 }} initialRegion={region} showsUserLocation={!!me} showsMyLocationButton>
-        <Marker coordinate={{ latitude: job.lat, longitude: job.lng }} pinColor={job.is_premium ? "gold" : "red"}>
-          <View style={[s.jobPin, job.is_premium && s.jobPinPremium]}>
-            <Text style={[s.pinText, job.is_premium && { color: "#000" }]}>📍 Jobb · {job.pay.toFixed(0)} kr</Text>
-          </View>
-        </Marker>
-        {otherLoc ? (
-          <Marker coordinate={{ latitude: otherLoc.lat, longitude: otherLoc.lng }} pinColor="green">
-            <View style={s.workerPin}>
-              <Text style={s.pinText}>👷 {otherLoc.name}</Text>
-            </View>
-          </Marker>
+        {Platform.OS !== "web" ? (
+          <>
+            <Marker coordinate={{ latitude: job.lat, longitude: job.lng }} pinColor={job.is_premium ? "gold" : "red"}>
+              <View style={[s.jobPin, job.is_premium && s.jobPinPremium]}>
+                <Text style={[s.pinText, job.is_premium && { color: "#000" }]}>📍 Jobb · {job.pay.toFixed(0)} kr</Text>
+              </View>
+            </Marker>
+            {otherLoc ? (
+              <Marker coordinate={{ latitude: otherLoc.lat, longitude: otherLoc.lng }} pinColor="green">
+                <View style={s.workerPin}>
+                  <Text style={s.pinText}>👷 {otherLoc.name}</Text>
+                </View>
+              </Marker>
+            ) : null}
+          </>
         ) : null}
       </MapView>
 
