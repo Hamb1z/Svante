@@ -20,11 +20,11 @@ export default function TabsLayout() {
         tabBarLabelStyle: { fontWeight: "700", fontSize: 11 },
       }}
     >
-      <Tabs.Screen name="explore" options={{ title: "Explore", tabBarIcon: ({ color, size }) => <Ionicons name="compass-outline" size={size} color={color} /> }} />
-      <Tabs.Screen name="my-gigs" options={{ title: "My Gigs", tabBarIcon: ({ color, size }) => <Ionicons name="briefcase-outline" size={size} color={color} /> }} />
-      <Tabs.Screen name="post" options={{ title: "Post", tabBarIcon: ({ color, size }) => <Ionicons name="add-circle" size={size + 6} color={C.accent} /> }} />
-      <Tabs.Screen name="messages" options={{ title: "Messages", tabBarIcon: ({ color, size }) => <Ionicons name="chatbubble-outline" size={size} color={color} /> }} />
-      <Tabs.Screen name="profile" options={{ title: "Profile", tabBarIcon: ({ color, size }) => <Ionicons name="person-outline" size={size} color={color} /> }} />
+      <Tabs.Screen name="explore" options={{ title: "Utforska", tabBarIcon: ({ color, size }) => <Ionicons name="compass-outline" size={size} color={color} /> }} />
+      <Tabs.Screen name="my-gigs" options={{ title: "Mina jobb", tabBarIcon: ({ color, size }) => <Ionicons name="briefcase-outline" size={size} color={color} /> }} />
+      <Tabs.Screen name="post" options={{ title: "Lägg upp", tabBarIcon: ({ size }) => <Ionicons name="add-circle" size={size + 6} color={C.accent} /> }} />
+      <Tabs.Screen name="messages" options={{ title: "Chatt", tabBarIcon: ({ color, size }) => <Ionicons name="chatbubble-outline" size={size} color={color} /> }} />
+      <Tabs.Screen name="profile" options={{ title: "Profil", tabBarIcon: ({ color, size }) => <Ionicons name="person-outline" size={size} color={color} /> }} />
     </Tabs>
   );
 }

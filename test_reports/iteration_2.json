@@ -1,0 +1,46 @@
+{
+  "summary": "Backend-only re-test for GigLink Sverige (Swedish gig marketplace). Rewrote pytest suite covering all newly-added flows: signup with new profile fields (username/dob/gender/has_vehicle/vehicle_info) granting 1000 SEK + computed age, age<18 → 422, duplicate email/username → 400, login, PATCH /users/me (avatar_b64/bio/vehicle/username + taken-username rejection), GET /categories (8 Swedish keys exact set), POST /jobs (invalid category → 422; valid with image_b64+estimated_time), category filter, full applications flow (apply → poster cannot apply own → duplicate apply 403/400 → list applications visible only to poster with applicant profile attached → /applications/mine returns job nested → accept auto-rejects other pending → /complete transfers SEK between wallets), reject application, messages send/thread/threads, friends request/accept/list, wallet topup ?amount=500 increments balance and logs 'insättning' transaction, ratings on completed job updates rating_avg with duplicate-prevention, reports create for job/user and invalid target_type → 400. All 23 tests passed against the public preview URL.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/wallet/topup", "issue": "Takes amount as query parameter (?amount=N) instead of JSON body. Frontend must comply; consider supporting a Pydantic body for parity."},
+      {"endpoint": "POST /api/friends/accept", "issue": "Field name 'to_user_id' in body actually represents the requester (from_id). Semantically misleading; consider renaming to from_user_id."},
+      {"endpoint": "GET /api/jobs", "issue": "Status filter query param is named 'status_f' (not 'status'). Document or alias."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "No backend fixes required — all 23 targeted scenarios pass.",
+    "Optional cleanup: rename POST /friends/accept body field 'to_user_id' → 'from_user_id'.",
+    "Optional cleanup: accept JSON body for /wallet/topup in addition to query string.",
+    "Update /app/memory/test_credentials.md — it still references old wallet=$100 schema; new signup grants 1000 SEK and the file's listed user (t1@test.com / 1990-01-01 with no username/gender/vehicle) cannot be created against the new schema. Also requested test creds (test1@test.se / pass123, username test1) are not seeded; tests create their own users via signup."
+  ],
+  "critical_code_review_comments": [
+    "server.py is 573 lines — approaching the 700-line threshold; plan to split into routers (auth, jobs, applications, messages, friends, wallet, ratings, reports) before further growth.",
+    "Deprecated FastAPI @app.on_event('startup'/'shutdown') used; migrate to lifespan context manager.",
+    "@api.get('/jobs/{jid}') is registered AFTER @api.get('/jobs/mine') so route ordering is fine, but be careful adding similar dynamic routes.",
+    "/wallet/topup uses query param for amount; prefer Pydantic body model for type safety and consistency with rest of the API.",
+    "Rating recompute reads all ratings into memory (.find().async for); fine at MVP scale, use aggregation $group for production.",
+    "No rate limiting on /auth/login (brute-force risk).",
+    "current_user dependency uses auto_error=False but manually raises 401 — OK.",
+    "Pydantic EmailStr requires email-validator; ensure it is pinned in requirements.txt."
+  ],
+  "updated_files": [
+    "/app/backend/tests/backend_test.py (rewritten for new Swedish/applications schema)"
+  ],
+  "success_rate": {"backend": "100% (23/23)", "frontend": "not tested (backend-only request)"},
+  "seed_data_creation": "Ephemeral users per run with RUN_ID uuid suffix: test_a_<id>@test.se (alice_<id>, has_vehicle=true), test_b_<id>@test.se (bob_<id>), test_c_<id>@test.se (carol_<id>), plus adult_/minor_/dupe_/ux_/shared_ accounts. No cleanup performed (UUID-suffixed values avoid collisions). No existing seeded user was relied upon — test_credentials.md does not reflect new schema; tests bootstrap their own users via /auth/signup.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use EXPO_PUBLIC_BACKEND_URL env (https://labor-link-41.preview.emergentagent.com). Test file at /app/backend/tests/backend_test.py is idempotent across runs via RUN_ID suffix. Quirks: /friends/accept uses to_user_id field to mean the requester id; /wallet/topup expects ?amount= as query param; /jobs status filter param is status_f; wallet transaction type strings are Swedish ('insättning', 'betalning', 'inkomst'); signup grants 1000 SEK. Categories enum is exactly: grasklippning, snoskottning, flytthjalp, skraphamtning, bilrekond, montering, fonsterputsning, ovrigt. Test credentials file at /app/memory/test_credentials.md is OUTDATED (references old $100 wallet and missing username/dob-only schema).",
+  "rca_of_issue": "N/A — no app bugs found. One test-script issue (BASE_URL pulled from env without default) was resolved by passing EXPO_PUBLIC_BACKEND_URL at runtime; recommend exporting it in supervisor env if pytest is run frequently."
+}

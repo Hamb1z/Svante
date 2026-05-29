@@ -7,8 +7,13 @@ export type User = {
   id: string;
   email: string;
   name: string;
+  username: string;
   bio?: string;
-  avatar_url?: string;
+  avatar_b64?: string;
+  age: number;
+  gender?: string;
+  has_vehicle: boolean;
+  vehicle_info?: string;
   wallet_balance: number;
   rating_avg: number;
   rating_count: number;
@@ -19,9 +24,14 @@ type Ctx = {
   token: string | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string, name: string, dob: string) => Promise<void>;
+  signUp: (payload: SignUpPayload) => Promise<void>;
   signOut: () => Promise<void>;
   refresh: () => Promise<void>;
+};
+
+export type SignUpPayload = {
+  email: string; password: string; name: string; username: string;
+  date_of_birth: string; gender: string; has_vehicle: boolean; vehicle_info: string;
 };
 
 const AuthCtx = createContext<Ctx | undefined>(undefined);
@@ -54,7 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     if (!res.ok) {
       const j = await res.json().catch(() => ({}));
-      throw new Error(j?.detail || "Login failed");
+      throw new Error(j?.detail || "Inloggning misslyckades");
     }
     const data = await res.json();
     await storage.secureSet("authToken", data.access_token);
@@ -62,22 +72,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(data.user);
   }
 
-  async function signUp(email: string, password: string, name: string, dob: string) {
+  async function signUp(p: SignUpPayload) {
     const res = await fetch(`${API}/auth/signup`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password, name, date_of_birth: dob }),
+      body: JSON.stringify(p),
     });
     if (!res.ok) {
       const j = await res.json().catch(() => ({}));
       const detail = j?.detail;
-      let msg = "Signup failed";
+      let msg = "Registrering misslyckades";
       if (Array.isArray(detail)) msg = detail.map((d: any) => d.msg).join(", ");
       else if (typeof detail === "string") msg = detail;
       throw new Error(msg);
     }
-    // auto-login after signup
-    await signIn(email, password);
+    const data = await res.json();
+    await storage.secureSet("authToken", data.access_token);
+    setToken(data.access_token);
+    setUser(data.user);
   }
 
   async function signOut() {
@@ -107,7 +119,9 @@ export async function apiFetch(token: string | null, path: string, opts: Request
   const res = await fetch(`${API}${path}`, { ...opts, headers });
   if (!res.ok) {
     const j = await res.json().catch(() => ({}));
-    throw new Error(j?.detail || `Request failed (${res.status})`);
+    let msg = j?.detail || `Request failed (${res.status})`;
+    if (Array.isArray(msg)) msg = msg.map((d: any) => d.msg).join(", ");
+    throw new Error(typeof msg === "string" ? msg : JSON.stringify(msg));
   }
   return res.json();
 }

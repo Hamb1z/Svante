@@ -42,15 +42,17 @@ export default function Chat() {
     <SafeAreaView style={s.safe}>
       <View style={s.header}>
         <TouchableOpacity testID="back-btn" onPress={() => router.back()} style={s.iconBtn}><Ionicons name="chevron-back" size={22} color={C.text} /></TouchableOpacity>
-        <View style={{ flex: 1, alignItems: "center" }}>
-          <Text style={s.name}>{other?.name || "Chat"}</Text>
-        </View>
+        <TouchableOpacity onPress={() => router.push(`/user/${id}`)} style={{ flex: 1, alignItems: "center" }}>
+          <Text style={s.name}>{other?.name || "Chatt"}</Text>
+        </TouchableOpacity>
         <View style={{ width: 40 }} />
       </View>
 
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView ref={scrollRef} contentContainerStyle={{ padding: SP.lg, gap: SP.sm }} onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: false })}>
-          {msgs.map(m => {
+          {msgs.length === 0 ? (
+            <Text style={s.empty}>Inga meddelanden än. Säg hej!</Text>
+          ) : msgs.map(m => {
             const mine = m.from_user_id === user?.id;
             return (
               <View key={m.id} style={[s.bubble, mine ? s.mine : s.theirs]}>
@@ -60,7 +62,7 @@ export default function Chat() {
           })}
         </ScrollView>
         <View style={s.inputBar}>
-          <TextInput testID="chat-input" style={s.input} value={text} onChangeText={setText} placeholder="Message..." placeholderTextColor={C.textSub} />
+          <TextInput testID="chat-input" style={s.input} value={text} onChangeText={setText} placeholder="Skriv ett meddelande..." placeholderTextColor={C.textSub} />
           <TouchableOpacity testID="send-btn" style={s.sendBtn} onPress={send}>
             <Ionicons name="send" size={18} color="#fff" />
           </TouchableOpacity>
@@ -75,6 +77,7 @@ const s = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: SP.lg, paddingVertical: SP.md, borderBottomWidth: 1, borderColor: C.border },
   iconBtn: { padding: 8, backgroundColor: C.bgSoft, borderRadius: 999 },
   name: { fontSize: 17, fontWeight: "800", color: C.text },
+  empty: { textAlign: "center", color: C.textSub, marginTop: 40 },
   bubble: { padding: 12, borderRadius: R.lg, maxWidth: "75%" },
   mine: { backgroundColor: C.accent, alignSelf: "flex-end", borderBottomRightRadius: 4 },
   theirs: { backgroundColor: C.bgSoft, alignSelf: "flex-start", borderBottomLeftRadius: 4 },
