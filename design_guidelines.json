@@ -1,0 +1,118 @@
+{
+  "theme": "Light",
+  "archetype": "Archetype 4 (Swiss & High-Contrast) - Modified for Marketplace",
+  "rationale": "For a gig marketplace, clarity, trust, and action are paramount. We use a Stark White base with Deep Charcoal for structural hierarchy, accented by Electric Blue to highlight financial and action-driven elements without feeling 'clinical'.",
+  "typography": {
+    "font_family": "Manrope, sans-serif",
+    "scales": {
+      "h1": "text-4xl font-black tracking-tight leading-none",
+      "h2": "text-3xl font-bold tracking-tight leading-tight",
+      "h3": "text-2xl font-bold tracking-tight leading-snug",
+      "body": "text-base font-medium leading-relaxed",
+      "small": "text-sm font-medium leading-normal",
+      "overline": "text-xs font-bold uppercase tracking-[0.2em]"
+    }
+  },
+  "colors": {
+    "background_primary": "#FFFFFF",
+    "background_secondary": "#F7F7F8",
+    "text_primary": "#0A0A0A",
+    "text_secondary": "#52525B",
+    "primary_accent": "#0055FF",
+    "primary_hover": "#0033AA",
+    "success_green": "#10B981",
+    "warning_orange": "#F59E0B",
+    "danger_red": "#EF4444",
+    "border_color": "#E4E4E7",
+    "glass_overlay": "rgba(255, 255, 255, 0.75)"
+  },
+  "spacing_and_layout": {
+    "screen_padding": "p-6",
+    "container_gap": "gap-6",
+    "item_gap": "gap-3",
+    "border_radius": {
+      "card": "rounded-2xl",
+      "button": "rounded-full",
+      "chip": "rounded-full",
+      "bottom_sheet": "rounded-t-3xl"
+    },
+    "shadows": {
+      "soft": "shadow-[0_4px_20px_rgba(0,0,0,0.05)]",
+      "glass": "shadow-[0_8px_32px_rgba(0,0,0,0.08)]"
+    }
+  },
+  "component_patterns": {
+    "buttons": {
+      "primary": "bg-[#0055FF] text-white rounded-full py-4 px-6 font-bold text-center",
+      "secondary": "bg-[#F7F7F8] text-[#0A0A0A] border border-[#E4E4E7] rounded-full py-4 px-6 font-bold text-center",
+      "ghost": "text-[#52525B] py-3 px-4 font-bold text-center"
+    },
+    "cards": {
+      "job_listing": "bg-white p-5 rounded-2xl border border-[#E4E4E7] flex flex-col gap-3",
+      "wallet_card": "bg-[#0A0A0A] text-white p-6 rounded-2xl flex flex-col gap-4 relative overflow-hidden"
+    },
+    "inputs": {
+      "text_field": "bg-[#F7F7F8] border border-transparent rounded-xl px-4 py-4 text-base text-[#0A0A0A]",
+      "text_field_focused": "bg-white border border-[#0055FF]"
+    },
+    "chips": {
+      "filter_active": "bg-[#0A0A0A] text-white px-4 py-2 rounded-full font-bold text-sm",
+      "filter_inactive": "bg-white text-[#52525B] border border-[#E4E4E7] px-4 py-2 rounded-full font-bold text-sm"
+    }
+  },
+  "navigation": {
+    "type": "Bottom Tabs",
+    "style": "Fixed bottom bar, bg-white, top border border-[#E4E4E7], py-3",
+    "tabs": [
+      { "name": "Explore", "icon": "Map" },
+      { "name": "My Gigs", "icon": "Briefcase" },
+      { "name": "Post", "icon": "PlusCircle", "style": "primary_accent" },
+      { "name": "Messages", "icon": "MessageSquare" },
+      { "name": "Profile", "icon": "User" }
+    ]
+  },
+  "screen_guidance": {
+    "home_feed": "Default view is map-first. If toggled to List, display a vertical scroll of Job Cards with sticky filter chips at the top.",
+    "map_view": "Map fills 100% of the screen. Job markers use the primary_accent color. A draggable bottom sheet (peek 30%) displays list of jobs currently in the map bounds. Floating 'Recenter' button on the right.",
+    "post_job": "Step-by-step form. Minimal distractions. Large H1 text for each step (e.g., 'What do you need done?'). Fixed bottom bar containing the 'Next' CTA.",
+    "messages": "List of recent chats. Chat screen has a header displaying the associated Gig title and agreed pay. Input area at bottom is a pill-shaped text field.",
+    "profile": "Header displays Avatar and Rating. Sections for 'Reviews', 'Friends', and 'Past Work'. High contrast 'Log Out' button at the bottom.",
+    "job_detail": "Hero section with map snapshot or 3D illustration. Giant typography for Pay amount. Floating bottom bar with 'Accept Gig' button spanning full width.",
+    "wallet": "Dark-themed card at the top displaying current simulated balance. Transaction list below (deposits in green, withdrawals in white/grey)."
+  },
+  "media": {
+    "images": [
+      {
+        "category": "avatars",
+        "description": "Portraits for user profiles and friends list.",
+        "urls": [
+          "https://images.unsplash.com/photo-1772723246507-e58357fcf6be?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNTl8MHwxfHNlYXJjaHwzfHxkaXZlcnNlJTIweW91bmclMjBhZHVsdCUyMHBvcnRyYWl0fGVufDB8fHx8MTc4MDA2MzE5Mnww&ixlib=rb-4.1.0&q=85",
+          "https://images.unsplash.com/photo-1633112639964-f8c9d360dc75?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNTl8MHwxfHNlYXJjaHwxfHxkaXZlcnNlJTIweW91bmclMjBhZHVsdCUyMHBvcnRyYWl0fGVufDB8fHx8MTc4MDA2MzE5Mnww&ixlib=rb-4.1.0&q=85",
+          "https://images.unsplash.com/photo-1772242859584-f455e5fd45db?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNTl8MHwxfHNlYXJjaHw0fHxkaXZlcnNlJTIweW91bmclMjBhZHVsdCUyMHBvcnRyYWl0fGVufDB8fHx8MTc4MDA2MzE5Mnww&ixlib=rb-4.1.0&q=85"
+        ]
+      },
+      {
+        "category": "gig_work",
+        "description": "Thumbnails for specific gig listings.",
+        "urls": [
+          "https://images.pexels.com/photos/7464216/pexels-photo-7464216.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+          "https://images.pexels.com/photos/7464647/pexels-photo-7464647.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+          "https://images.unsplash.com/photo-1651666852588-ddeb565fe1af?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNDR8MHwxfHNlYXJjaHw0fHxkaXZlcnNlJTIweW91bmclMjBhZHVsdCUyMHBvcnRyYWl0fGVufDB8fHx8MTc4MDA2MzE5M3ww&ixlib=rb-4.1.0&q=85"
+        ]
+      },
+      {
+        "category": "illustrations",
+        "description": "AI generated 3D assets for headers or empty states.",
+        "urls": [
+          "https://static.prod-images.emergentagent.com/jobs/7d9525f3-ec47-4c40-bba2-351fefd85bb1/images/29ba7ecacdb77302ed242e7468499b3aada4fb3cfb2b32218f70d63e1a1697a8.png",
+          "https://static.prod-images.emergentagent.com/jobs/7d9525f3-ec47-4c40-bba2-351fefd85bb1/images/fcc07d6d65fe93cbd3b5ed1a299cff23a7819b20d900a8765d3659cc9532967c.png"
+        ]
+      }
+    ]
+  },
+  "testing_and_accessibility": {
+    "data_testid_rules": "All interactive elements MUST have a data-testid attribute in kebab-case representing their role (e.g., data-testid='post-job-submit-button', data-testid='job-card-123').",
+    "contrast": "Ensure pure black or white text has at least a 4.5:1 ratio against backgrounds."
+  },
+  "instructions_to_main_agent": "Use these guidelines to implement the React Native Expo app. Since this is React Native, map Tailwind classes to NativeWind or StyleSheet objects. DO NOT use web-only libraries (like Shadcn for React DOM). Use the provided image URLs exclusively. Focus heavily on layout precision, using generous padding and explicit boundaries as outlined."
+}
