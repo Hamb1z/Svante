@@ -6,6 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAuth, apiFetch } from "@/src/contexts/AuthContext";
 import { C, R, SP } from "@/src/theme";
 import { CATEGORIES, catLabel } from "@/src/categories";
+import { loadFilters, DEFAULT_FILTERS, type Filters } from "@/src/filters";
 
 type Job = {
   id: string; title: string; description: string; pay: number; category: string;
@@ -18,17 +19,27 @@ export default function Explore() {
   const router = useRouter();
   const [jobs, setJobs] = useState<Job[]>([]);
   const [view, setView] = useState<"list" | "map">("list");
-  const [cat, setCat] = useState("all");
+  const [activeFilters, setActiveFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
+    const f = await loadFilters();
+    setActiveFilters(f);
     try {
-      const j = await apiFetch(token, `/jobs?category=${cat}`);
-      setJobs(j);
+      const j: Job[] = await apiFetch(token, `/jobs?category=${f.category}`);
+      // Apply client-side filters
+      let filtered = j.filter(job => job.pay >= f.minPay);
+      if (f.location) filtered = filtered.filter(job => job.location_name.toLowerCase().includes(f.location.toLowerCase()));
+      if (f.premiumOnly) filtered = filtered.filter(job => job.is_premium);
+      // Sort
+      if (f.sort === "price_desc") filtered.sort((a, b) => b.pay - a.pay);
+      else if (f.sort === "price_asc") filtered.sort((a, b) => a.pay - b.pay);
+      // newest is default backend sort
+      setJobs(filtered);
     } catch {}
     setLoading(false); setRefreshing(false);
-  }, [token, cat]);
+  }, [token]);
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
@@ -46,15 +57,26 @@ export default function Explore() {
       </View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chipsRow}>
-        <TouchableOpacity testID="cat-all" onPress={() => setCat("all")} style={[s.chip, cat === "all" && s.chipActive]}>
-          <Text style={[s.chipText, cat === "all" && s.chipTextActive]}>ALLA</Text>
+        <TouchableOpacity testID="open-filter" onPress={() => router.push("/filter")} style={s.filterBtn}>
+          <Ionicons name="options" size={16} color="#fff" />
+          <Text style={s.filterBtnText}>FILTRERA</Text>
+          {(activeFilters.minPay > 0 || activeFilters.category !== "all" || activeFilters.location || activeFilters.premiumOnly) ? <View style={s.dot} /> : null}
         </TouchableOpacity>
-        {CATEGORIES.map(c => (
-          <TouchableOpacity key={c.id} testID={`cat-${c.id}`} onPress={() => setCat(c.id)} style={[s.chip, cat === c.id && s.chipActive]}>
-            <Ionicons name={c.icon as any} size={14} color={cat === c.id ? "#fff" : C.textSub} />
-            <Text style={[s.chipText, cat === c.id && s.chipTextActive]}>{c.label.toUpperCase()}</Text>
-          </TouchableOpacity>
-        ))}
+        {activeFilters.category !== "all" ? (
+          <View style={[s.chip, s.chipActive]}><Text style={[s.chipText, s.chipTextActive]}>{catLabel(activeFilters.category).toUpperCase()}</Text></View>
+        ) : null}
+        {activeFilters.minPay > 0 ? (
+          <View style={[s.chip, s.chipActive]}><Text style={[s.chipText, s.chipTextActive]}>≥ {activeFilters.minPay} KR</Text></View>
+        ) : null}
+        {activeFilters.location ? (
+          <View style={[s.chip, s.chipActive]}><Text style={[s.chipText, s.chipTextActive]}>📍 {activeFilters.location.toUpperCase()}</Text></View>
+        ) : null}
+        {activeFilters.premiumOnly ? (
+          <View style={[s.chip, { backgroundColor: "#FFD700", borderColor: "#FFD700" }]}><Text style={[s.chipText, { color: "#000" }]}>⚡ PREMIUM</Text></View>
+        ) : null}
+        <View style={[s.chip, { borderStyle: "dashed" }]}>
+          <Text style={s.chipText}>{activeFilters.sort === "newest" ? "NYASTE" : activeFilters.sort === "price_desc" ? "HÖGSTA PRIS" : "LÄGSTA PRIS"}</Text>
+        </View>
       </ScrollView>
 
       {loading ? (

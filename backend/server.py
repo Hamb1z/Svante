@@ -289,6 +289,10 @@ async def update_location(body: LocationUpdate, user=Depends(current_user)):
 # ---- Jobs ----
 @api.post("/jobs")
 async def create_job(body: JobCreate, user=Depends(current_user)):
+    # Pricing: 20 kr base + 10 kr if premium
+    cost = 20.0 + (10.0 if body.is_premium else 0.0)
+    if (user.get("wallet_balance", 0.0) or 0.0) < cost:
+        raise HTTPException(400, f"Otillräckligt saldo. Det kostar {cost:.0f} kr att publicera{' (premium)' if body.is_premium else ''}.")
     jid = str(uuid.uuid4())
     doc = {
         "id": jid, "title": body.title, "description": body.description, "pay": body.pay,
@@ -300,7 +304,32 @@ async def create_job(body: JobCreate, user=Depends(current_user)):
         "created_at": datetime.now(timezone.utc),
     }
     await db.jobs.insert_one(doc)
+    # Deduct cost
+    await db.users.update_one({"id": user["id"]}, {"$inc": {"wallet_balance": -cost}})
+    await db.transactions.insert_one({
+        "id": str(uuid.uuid4()), "user_id": user["id"], "amount": -cost,
+        "type": "publiceringsavgift" + (" premium" if body.is_premium else ""),
+        "job_id": jid, "created_at": datetime.now(timezone.utc),
+    })
     return job_to_out(doc)
+
+
+@api.delete("/jobs/{jid}")
+async def delete_job(jid: str, user=Depends(current_user)):
+    j = await db.jobs.find_one({"id": jid})
+    if not j:
+        raise HTTPException(404, "Jobb ej hittat")
+    if j["poster_id"] != user["id"]:
+        raise HTTPException(403, "Du kan bara ta bort dina egna annonser")
+    if j["status"] != "open":
+        raise HTTPException(400, "Du kan bara ta bort öppna annonser")
+    # Check no pending applications
+    app_count = await db.applications.count_documents({"job_id": jid, "status": "pending"})
+    if app_count > 0:
+        raise HTTPException(400, f"Det finns {app_count} ansökningar — avvisa dem först eller acceptera en")
+    await db.jobs.delete_one({"id": jid})
+    await db.applications.delete_many({"job_id": jid})
+    return {"ok": True}
 
 
 @api.get("/jobs")

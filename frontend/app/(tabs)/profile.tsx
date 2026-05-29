@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth, apiFetch } from "@/src/contexts/AuthContext";
+import { useTheme } from "@/src/theme";
 import { C, R, SP } from "@/src/theme";
 
 export default function Profile() {
@@ -139,6 +140,13 @@ const s = StyleSheet.create({
   vehicleCard: { flexDirection: "row", alignItems: "center", gap: SP.md, backgroundColor: C.bgSoft, borderRadius: R.lg, padding: SP.md, marginBottom: SP.lg },
   vehicleText: { fontSize: 14, fontWeight: "600", color: C.text, flex: 1 },
   sectionTitle: { fontSize: 11, fontWeight: "900", color: C.textSub, letterSpacing: 2, marginTop: SP.lg, marginBottom: SP.md },
+  settingRow: { flexDirection: "row", alignItems: "center", gap: SP.md, padding: SP.md, backgroundColor: C.bgSoft, borderRadius: R.lg, marginBottom: SP.sm },
+  settingTitle: { fontWeight: "800", color: C.text, fontSize: 15 },
+  settingDesc: { fontSize: 12, color: C.textSub, marginTop: 2 },
+  toggleSwitch: { width: 48, height: 28, borderRadius: 14, backgroundColor: C.border, padding: 2, justifyContent: "center" },
+  toggleSwitchOn: { backgroundColor: C.accent },
+  toggleKnob: { width: 24, height: 24, borderRadius: 12, backgroundColor: "#fff" },
+  toggleKnobOn: { alignSelf: "flex-end" },
   empty: { color: C.textSub, fontSize: 14, textAlign: "center", paddingVertical: SP.md },
   reviewCard: { backgroundColor: C.bgSoft, borderRadius: R.lg, padding: SP.md, marginBottom: SP.sm, gap: 4 },
   reviewer: { fontWeight: "800", color: C.text },

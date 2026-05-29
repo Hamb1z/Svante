@@ -86,15 +86,23 @@ export default function JobDetail() {
     catch (e: any) { Alert.alert("Fel", e.message); } finally { setBusy(false); }
   }
   async function report() {
-    Alert.prompt?.("Anmäl annons", "Beskriv varför du anmäler denna annons:", async (reason) => {
-      if (!reason) return;
-      try { await apiFetch(token, "/reports", { method: "POST", body: JSON.stringify({ target_type: "job", target_id: job!.id, reason }) }); Alert.alert("Tack", "Anmälan är skickad till oss."); }
-      catch (e: any) { Alert.alert("Fel", e.message); }
-    }) || Alert.alert("Anmäl", "Vill du anmäla denna annons?", [
+    Alert.alert("Anmäl", "Vill du anmäla denna annons?", [
       { text: "Avbryt", style: "cancel" },
       { text: "Anmäl", style: "destructive", onPress: async () => {
         try { await apiFetch(token, "/reports", { method: "POST", body: JSON.stringify({ target_type: "job", target_id: job!.id, reason: "Användaranmälan" }) }); Alert.alert("Tack", "Anmälan är skickad."); }
         catch (e: any) { Alert.alert("Fel", e.message); }
+      }},
+    ]);
+  }
+  async function deleteJob() {
+    Alert.alert("Ta bort annons", "Är du säker på att du vill ta bort denna annons? Detta går inte att ångra.", [
+      { text: "Avbryt", style: "cancel" },
+      { text: "Ta bort", style: "destructive", onPress: async () => {
+        try {
+          await apiFetch(token, `/jobs/${job!.id}`, { method: "DELETE" });
+          Alert.alert("Borttaget", "Annonsen är borttagen");
+          router.back();
+        } catch (e: any) { Alert.alert("Fel", e.message); }
       }},
     ]);
   }
@@ -235,6 +243,13 @@ export default function JobDetail() {
             <TouchableOpacity testID="complete-btn" style={[s.actionBtn, { backgroundColor: C.green }]} onPress={complete} disabled={busy}>
               <Text style={s.actionText}>{busy ? "..." : "Markera klart & betala"}</Text>
             </TouchableOpacity>
+          ) : job.status === "open" && isPoster ? (
+            <View style={{ flexDirection: "row", gap: SP.sm }}>
+              <TouchableOpacity testID="delete-job-btn" style={[s.actionBtn, { flex: 1, backgroundColor: C.red }]} onPress={deleteJob} disabled={busy}>
+                <Text style={s.actionText}>Ta bort annons</Text>
+              </TouchableOpacity>
+              <View style={[s.actionBtn, { flex: 1, backgroundColor: C.bgSoft }]}><Text style={[s.actionText, { color: C.textSub }]}>Inväntar arbetare</Text></View>
+            </View>
           ) : null}
         </View>
       </KeyboardAvoidingView>

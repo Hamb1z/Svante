@@ -1,0 +1,46 @@
+{
+  "summary": "Backend-only test for Servora: (1) POST /api/jobs now charges 20 kr (non-premium) or 30 kr (premium) from poster's wallet and writes a 'publiceringsavgift'/'publiceringsavgift premium' transaction; rejects with 400 when balance is insufficient; (2) DELETE /api/jobs/{id} – allowed only by poster on status=open with no pending applications, also cascades to delete related applications. Added /app/backend/tests/test_jobs_posting_cost_and_delete.py with 11 focused tests (5 posting-cost + 6 delete). Ran the full suite: 44/44 PASSED (23 regression + 10 previous + 11 new). All requested behaviors verified end-to-end against the public preview URL.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/jobs", "issue": "Job is inserted BEFORE the wallet balance is decremented and BEFORE the transaction is written. If the $inc fails for any reason the job would persist without a fee. Atomicity is acceptable in MVP but a multi-doc transaction or a pre-check $inc would be safer."},
+      {"endpoint": "POST /api/jobs", "issue": "Insufficient-balance check uses the in-memory user doc fetched by the auth dependency, not a fresh DB read. In theory a fast-double-submit could let a user post twice when the second post should fail. Not exploitable in normal UI flow."},
+      {"endpoint": "DELETE /api/jobs/{id}", "issue": "Posting fee is NOT refunded on delete. If this is by design (publishing fee is non-refundable), state it in the UI; otherwise consider crediting back wallet_balance and inserting a refund transaction."},
+      {"endpoint": "DELETE /api/jobs/{id}", "issue": "When a job is deleted, related rejected/accepted applications are also removed (delete_many on job_id with no status filter). For accepted/completed jobs this isn't reachable today (400 blocks it) but if rules change, audit history would be lost."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_jobs_posting_cost_and_delete.py",
+    "/app/backend/tests/test_servora_features.py",
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "No backend fixes required — all 44 tests pass including the 11 new ones targeting the requested behaviors.",
+    "Decide and document whether the 20/30 kr publishing fee is refundable on DELETE /api/jobs/{id}. Currently it is NOT refunded.",
+    "Consider a fresh DB read of wallet_balance inside POST /api/jobs to harden against double-submit race conditions.",
+    "Frontend (separate task): Expo bundler is currently failing — /var/log/supervisor/expo.err.log shows 'TypeError: Cannot read properties of undefined (reading body)' and a Babel parser error. Not in scope for this backend-only review but the main agent should fix before any UI testing."
+  ],
+  "critical_code_review_comments": [
+    "server.py is at ~624 lines — past the 700-line guideline soon; recommend splitting routers (auth/jobs/applications/wallet/etc.).",
+    "Deprecated @app.on_event hooks still present — migrate to FastAPI lifespan context manager.",
+    "POST /api/jobs inserts the job before deducting the fee. Either flip the order (deduct first, then insert) or wrap both in a Mongo transaction. Today a network blip between insert_one and update_one could create a free job.",
+    "DELETE /api/jobs/{jid} uses delete_many on applications without filtering by status. For an open job this is fine (only pending/rejected exist), but should be revisited if business rules change.",
+    "Publishing fee transactions are written with type 'publiceringsavgift' or 'publiceringsavgift premium' — there is a trailing space inside the type for premium ('publiceringsavgift premium'). It begins with 'publiceringsavgift' (as required), but consider a stable enum (e.g. 'publiceringsavgift_premium') to make string queries / aggregations less fragile."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_jobs_posting_cost_and_delete.py (new — 11 tests: 5 for POST cost & insufficient balance, 6 for DELETE permissions/state/cascade)"
+  ],
+  "success_rate": {"backend": "100% (44/44)", "frontend": "not tested (backend-only request)"},
+  "seed_data_creation": "Ephemeral users per run with RUN_ID uuid suffix (poster_<id>@test.se, other_<id>@test.se, broke_<id>@test.se, prem_short_<id>@test.se). No cleanup needed — UUID-suffixed values avoid collisions across runs.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run with: EXPO_PUBLIC_BACKEND_URL=https://labor-link-41.preview.emergentagent.com pytest /app/backend/tests/ -v. All 3 test files are idempotent. Behaviors verified this iteration: POST /api/jobs deducts 20 kr (non-premium) / 30 kr (premium) and writes a transaction whose type starts with 'publiceringsavgift' (premium adds ' premium'); insufficient balance returns 400 with Swedish message containing 'saldo'/'20'/'30'. DELETE /api/jobs/{id}: 200 for own open job (also removes related applications via delete_many), 403 for non-poster, 400 for status != open (verified with accepted), 400 when pending applications exist, 404 for unknown id. Regression: signup/login/apply-accept-complete (with SEK transfer)/messages/friends/wallet/ratings/reports all green. The existing regression tests in backend_test.py post jobs but the new 20-kr fee never empties the 1000-kr starter balance within a single test, so no regression test was broken by the new pricing. NOTE: Expo frontend is currently broken in supervisor (Babel parser error) — out of scope here but worth flagging.",
+  "rca_of_issue": "N/A — no app bugs found in the requested scope. Implementation matches review_request exactly."
+}

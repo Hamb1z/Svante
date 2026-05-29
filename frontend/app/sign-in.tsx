@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 import { Link, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -12,6 +12,12 @@ export default function SignIn() {
   const [password, setPassword] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    import("@/src/utils/storage").then(({ storage }) => {
+      storage.getItem<string>("lastEmail", "").then(e => { if (e) setEmail(e); });
+    });
+  }, []);
 
   async function onSubmit() {
     setErr(null); setBusy(true);

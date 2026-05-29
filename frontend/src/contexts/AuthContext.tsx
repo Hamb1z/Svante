@@ -68,6 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     const data = await res.json();
     await storage.secureSet("authToken", data.access_token);
+    await storage.setItem("lastEmail", email);
     setToken(data.access_token);
     setUser(data.user);
   }
@@ -88,6 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     const data = await res.json();
     await storage.secureSet("authToken", data.access_token);
+    await storage.setItem("lastEmail", p.email);
     setToken(data.access_token);
     setUser(data.user);
   }

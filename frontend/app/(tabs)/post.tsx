@@ -93,7 +93,7 @@ export default function PostJob() {
               <Ionicons name="flash" size={22} color={premium ? "#000" : "#B7791F"} />
               <View style={{ flex: 1 }}>
                 <Text style={[s.premiumTitle, premium && { color: "#000" }]}>⚡ PREMIUM-JOBB</Text>
-                <Text style={[s.premiumDesc, premium && { color: "#000" }]}>Brådskande · gulmarkeras · syns högst upp · högre chans till mer betalt</Text>
+                <Text style={[s.premiumDesc, premium && { color: "#000" }]}>Brådskande · gulmarkeras · syns högst upp i listan</Text>
               </View>
             </View>
             <View style={[s.checkBox, premium && s.checkBoxActive]}>{premium ? <Ionicons name="checkmark" size={16} color="#000" /> : null}</View>
@@ -114,8 +114,9 @@ export default function PostJob() {
           </View>
 
           <TouchableOpacity testID="post-job-btn" style={s.btn} onPress={submit} disabled={busy}>
-            <Text style={s.btnText}>{busy ? "Publicerar..." : "Publicera jobb"}</Text>
+            <Text style={s.btnText}>{busy ? "Publicerar..." : `Publicera jobb · ${20 + (premium ? 10 : 0)} kr`}</Text>
           </TouchableOpacity>
+          <Text style={s.costHint}>Det kostar 20 kr att publicera en annons{premium ? " + 10 kr för premium" : ""}. Beloppet dras från din plånbok.</Text>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
