@@ -1,36 +1,41 @@
-# GigLink - PRD
+# GigLink Sverige - PRD
 
-## Overview
-GigLink is a React Native Expo mobile marketplace app where users post local gigs and other users (workers) accept them to earn money via a simulated wallet.
+## Översikt
+Lokal gig-marknadsplats (inspirerad av Foodora men för lokala uppdrag i Sverige). Användare lägger upp uppdrag, andra ansöker; annonsören accepterar en ansökan och chatt öppnas privat mellan parterna.
 
 ## Tech Stack
-- Backend: FastAPI + Motor (MongoDB), JWT auth (bcrypt), `/api` prefixed routes
-- Frontend: Expo SDK 54, expo-router file-based routing, TypeScript
-- Storage: `@/src/utils/storage` (SecureStore for auth token)
-- Theme: Light, Swiss & High-Contrast with Electric Blue accent (#0055FF)
+- Backend: FastAPI + Motor (MongoDB), JWT/bcrypt, alla svar på svenska
+- Frontend: Expo SDK 54 + expo-router (TypeScript), helt på svenska
+- Bilder: expo-image-picker → base64 (fungerar i Expo Go)
+- Tema: Vit/Charcoal med Electric Blue (#0055FF)
 
-## Features Implemented
-- Email/password auth with **18+ age verification** at signup (DOB validation server-side)
-- Post jobs (title, description, pay, category, location name + lat/lng)
-- Browse jobs feed with **list and simulated map view** (visual pins with $price)
-- Filter jobs by category (delivery, cleaning, moving, tech, tutoring, general)
-- Accept / mark complete flow; simulated wallet transfer between poster and worker
-- Polling-based 1:1 messaging between users (every 3 seconds)
-- Friends: search users, send/accept friend requests, friend list
-- Wallet: balance display, top-up ($25/$50/$100 simulated), transaction history
-- Ratings & reviews 1-5 stars after job completion; profile shows avg rating + recent reviews
-- Bottom tabs: Explore | My Gigs | Post | Messages | Profile
+## Funktioner
+- **Auth + 18-årsverifiering**: email, lösenord, användarnamn, namn, DOB, kön, fordon
+- **Profil**: profilbild (base64), bio, ålder (beräknas), kön, fordon, betygsnitt
+- **Lägg upp jobb**: titel, beskrivning, bild (valfri), pris (kr), kategori, tidsåtgång, plats + lat/lng
+- **8 kategorier**: Gräsklippning, Snöskottning, Flytthjälp, Skräphämtning, Bilrekond, Montering, Fönsterputsning, Övrigt
+- **Karta över Sverige** med pris-pins (visuell simulering, lat 55-69 / lng 11-24)
+- **Ansökningsflöde**: arbetare ansöker med valfritt meddelande → annonsör ser ansökningar med profilkort (ålder, betyg, fordon) → väljer en → övriga avvisas automatiskt → privat chatt öppnas
+- **Polling-baserad chatt** (3 s refresh) mellan annonsör och arbetare
+- **Vänner**: sök användare, skicka/acceptera vänförfrågan
+- **Plånbok** (simulerad SEK): 1000 kr startbalans, insättning 100/500/1000 kr, automatisk överföring vid jobb-slutförande
+- **Betyg & omdömen**: 1-5 stjärnor efter slutfört jobb
+- **Anmälningssystem**: flagga annons eller användare → sparas i `reports`-kollektionen för manuell granskning
+- **5 flikar**: Utforska / Mina jobb / Lägg upp / Chatt / Profil
 
-## API Endpoints (all under /api)
-- POST /auth/signup, /auth/login, GET /auth/me, PATCH /users/me
-- GET /users/search, /users/{id}
-- POST /jobs, GET /jobs, /jobs/mine, /jobs/{id}, POST /jobs/{id}/accept, /jobs/{id}/complete
-- POST/GET /messages, /messages/threads, /messages/{other_id}
-- POST /friends/request, /friends/accept, GET /friends
-- GET /wallet, POST /wallet/topup
-- POST /ratings, GET /ratings/{uid}
+## API (alla under /api)
+- /auth/signup, /auth/login, /auth/me
+- /users/me (PATCH), /users/search, /users/{id}
+- /categories
+- /jobs (POST/GET), /jobs/mine, /jobs/{id}, /jobs/{id}/complete
+- /jobs/{id}/apply, /jobs/{id}/applications, /applications/mine, /applications/{aid}/accept, /applications/{aid}/reject
+- /messages (POST), /messages/threads, /messages/{other_id}
+- /friends/request, /friends/accept, /friends
+- /wallet, /wallet/topup
+- /ratings (POST), /ratings/{uid}
+- /reports
 
-## Known Limitations
-- Map is a simulated visual grid (no react-native-maps) for Expo Go compatibility
-- Lat/lng entered manually in post form (defaults to SF coords)
-- Wallet is simulated only; no real payments
+## Begränsningar
+- Karta är visuell (ingen react-native-maps); lat/lng anges manuellt
+- Inga riktiga betalningar (allt simulerat)
+- Anmälningar granskas manuellt via DB (ingen admin-panel)
