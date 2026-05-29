@@ -10,7 +10,7 @@ import { CATEGORIES, catLabel } from "@/src/categories";
 type Job = {
   id: string; title: string; description: string; pay: number; category: string;
   location_name: string; lat: number; lng: number; estimated_time: string; image_b64?: string;
-  status: string; poster_id: string; poster_name: string;
+  is_premium?: boolean; status: string; poster_id: string; poster_name: string;
 };
 
 export default function Explore() {
@@ -36,17 +36,13 @@ export default function Explore() {
     <SafeAreaView style={s.safe}>
       <View style={s.header}>
         <View>
-          <Text style={s.brand}>GIGLINK SVERIGE</Text>
+          <Text style={s.brand}>SERVORA</Text>
           <Text style={s.h1}>Hitta jobb nära dig</Text>
         </View>
-        <View style={s.toggle}>
-          <TouchableOpacity testID="view-list" onPress={() => setView("list")} style={[s.tgBtn, view === "list" && s.tgActive]}>
-            <Ionicons name="list" size={18} color={view === "list" ? "#fff" : C.text} />
-          </TouchableOpacity>
-          <TouchableOpacity testID="view-map" onPress={() => setView("map")} style={[s.tgBtn, view === "map" && s.tgActive]}>
-            <Ionicons name="map" size={18} color={view === "map" ? "#fff" : C.text} />
-          </TouchableOpacity>
-        </View>
+        <TouchableOpacity testID="open-sweden-map" onPress={() => router.push("/map")} style={s.mapBtn}>
+          <Ionicons name="map" size={18} color="#fff" />
+          <Text style={s.mapBtnText}>SVERIGE</Text>
+        </TouchableOpacity>
       </View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chipsRow}>
@@ -63,7 +59,7 @@ export default function Explore() {
 
       {loading ? (
         <ActivityIndicator style={{ marginTop: 40 }} color={C.accent} />
-      ) : view === "list" ? (
+      ) : (
         <ScrollView contentContainerStyle={{ padding: SP.lg, paddingBottom: 100 }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} />}>
           {jobs.length === 0 ? (
@@ -72,8 +68,9 @@ export default function Explore() {
               <Text style={s.empty}>Inga jobb just nu</Text>
               <Text style={s.emptySub}>Bli först att lägga upp ett uppdrag!</Text>
             </View>
-          ) : jobs.map(j => (
-            <TouchableOpacity key={j.id} testID={`job-card-${j.id}`} style={s.card} onPress={() => router.push(`/job/${j.id}`)}>
+          ) : [...jobs].sort((a, b) => Number(b.is_premium) - Number(a.is_premium)).map(j => (
+            <TouchableOpacity key={j.id} testID={`job-card-${j.id}`} style={[s.card, j.is_premium && s.cardPremium]} onPress={() => router.push(`/job/${j.id}`)}>
+              {j.is_premium ? <View style={s.premiumBanner}><Ionicons name="flash" size={12} color="#000" /><Text style={s.premiumText}>BRÅDSKANDE · PREMIUM</Text></View> : null}
               {j.image_b64 ? <Image source={{ uri: j.image_b64 }} style={s.cardImg} /> : null}
               <View style={s.cardBody}>
                 <View style={s.cardTop}>
@@ -90,8 +87,6 @@ export default function Explore() {
             </TouchableOpacity>
           ))}
         </ScrollView>
-      ) : (
-        <MapView jobs={jobs} onPress={(id) => router.push(`/job/${id}`)} />
       )}
     </SafeAreaView>
   );
@@ -144,15 +139,17 @@ const s = StyleSheet.create({
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", paddingHorizontal: SP.lg, paddingTop: SP.md, paddingBottom: SP.md },
   brand: { fontSize: 10, fontWeight: "900", color: C.accent, letterSpacing: 2 },
   h1: { fontSize: 24, fontWeight: "900", color: C.text, letterSpacing: -0.5, marginTop: 2 },
-  toggle: { flexDirection: "row", backgroundColor: C.bgSoft, borderRadius: R.pill, padding: 4 },
-  tgBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: R.pill },
-  tgActive: { backgroundColor: C.text },
+  mapBtn: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: C.text, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 999 },
+  mapBtnText: { color: "#fff", fontWeight: "900", fontSize: 11, letterSpacing: 1 },
   chipsRow: { paddingHorizontal: SP.lg, paddingBottom: SP.md, gap: SP.sm },
   chip: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 12, paddingVertical: 8, borderRadius: R.pill, borderWidth: 1, borderColor: C.border, backgroundColor: C.bg },
   chipActive: { backgroundColor: C.text, borderColor: C.text },
   chipText: { color: C.textSub, fontWeight: "800", fontSize: 11 },
   chipTextActive: { color: "#fff" },
   card: { backgroundColor: C.bg, borderRadius: R.xl, borderWidth: 1, borderColor: C.border, marginBottom: SP.md, overflow: "hidden" },
+  cardPremium: { borderColor: "#FFD700", borderWidth: 2 },
+  premiumBanner: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: "#FFD700", paddingHorizontal: 12, paddingVertical: 6 },
+  premiumText: { fontWeight: "900", fontSize: 11, color: "#000", letterSpacing: 1 },
   cardImg: { width: "100%", height: 160, backgroundColor: C.bgSoft },
   cardBody: { padding: SP.lg, gap: SP.sm },
   cardTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },

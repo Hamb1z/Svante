@@ -1,0 +1,46 @@
+{
+  "summary": "Backend-only re-test for Servora (renamed from GigLink Sverige). Added /app/backend/tests/test_servora_features.py covering all new endpoints/fields and re-ran full regression. 33/33 tests passed (23 regression + 10 new). Verified: (1) GET /api/ returns {'message':'Servora API'}; (2) POST /api/jobs accepts is_premium (true/false/omitted-defaults-false) and the value persists, also fetched via GET /api/jobs/{id}; (3) GET /api/jobs returns is_premium boolean on every job; (4) POST /api/users/me/location with {lat,lng} returns {ok:true} and 401 without token; (5) invalid body (lat='abc') → 422; (6) GET /api/users/{uid} now returns current_lat/current_lng/location_updated_at (values after update, all null for users with no location). Full existing flows (signup/login, apply/accept/complete with SEK wallet transfer, messages/threads, friends, wallet topup, ratings, reports) still pass unchanged.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/users/me/location", "issue": "No range validation on lat/lng (accepts e.g. lat=999). Not requested for this iteration but worth noting."},
+      {"endpoint": "GET /api/users/{uid}", "issue": "location_updated_at is serialized as datetime; ensure frontend treats null vs ISO string. Currently None for users without location — verified."},
+      {"endpoint": "POST /api/jobs", "issue": "is_premium is honored as submitted — no payment/eligibility gating. Anyone can flag any job premium. May be intentional for MVP but worth flagging."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/backend/tests/test_servora_features.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "No backend fixes required — all 33 targeted scenarios pass (10 new + 23 regression).",
+    "Optional: gate is_premium on jobs behind a paid flow / wallet deduction (currently any client can set it).",
+    "Optional: add bounds validation for lat (-90..90) and lng (-180..180) in LocationUpdate.",
+    "Optional: GET /jobs could sort premium first server-side (currently only by created_at desc); review_request mentions premium 'sorts to top' — confirm if this is handled in frontend or expected backend-side. Currently backend returns by created_at desc only.",
+    "Update /app/memory/test_credentials.md — still references old schema (no Servora branding, no premium/location fields)."
+  ],
+  "critical_code_review_comments": [
+    "server.py is 594 lines — close to 700-line threshold; plan to split routers (auth, jobs, applications, messages, friends, wallet, ratings, reports, location) soon.",
+    "Deprecated FastAPI @app.on_event('startup'/'shutdown') still used; migrate to lifespan context manager.",
+    "is_premium has no server-side gating (no wallet deduction, no auth-role check) — clients can mark any job premium. If premium is supposed to be a paid feature, this is a critical business-logic gap; if intentional for MVP, ignore.",
+    "review_request says premium jobs 'sort to top' — backend /jobs sorts by created_at desc only, no premium-first ordering. Confirm whether sorting is frontend-only or needs a backend index/sort.",
+    "POST /users/me/location accepts arbitrary float values with no range check (-90..90 / -180..180).",
+    "current_lat/current_lng/location_updated_at are stored on the user document but never indexed; if geo-queries are added later, add a 2dsphere index."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_servora_features.py (new — 10 tests for is_premium, location sharing, Servora branding)"
+  ],
+  "success_rate": {"backend": "100% (33/33)", "frontend": "not tested (backend-only request)"},
+  "seed_data_creation": "Ephemeral users per run with RUN_ID uuid suffix (e.g., servora_<id>@test.se, noloc_<id>@test.se). No cleanup needed — UUID-suffixed values avoid collisions across runs.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use EXPO_PUBLIC_BACKEND_URL env (https://labor-link-41.preview.emergentagent.com). Both test files under /app/backend/tests/ are idempotent across runs (RUN_ID suffix). New endpoints/fields in this iteration: POST /api/users/me/location {lat,lng} → {ok:true}; GET /api/users/{uid} now includes current_lat, current_lng, location_updated_at (None when unset); JobCreate accepts optional is_premium bool (default False); GET /api/ message is 'Servora API'. Quirks unchanged: /friends/accept body field 'to_user_id' actually means requester id; /wallet/topup uses ?amount=N query param; /jobs status filter is named 'status_f'; categories are exactly the 8 Swedish keys; signup grants 1000 SEK. Backend does NOT sort premium-first — if 'sorts to top' is required server-side, that's still pending.",
+  "rca_of_issue": "N/A — no app bugs found. All requested new-feature behaviors verified against public preview URL."
+}

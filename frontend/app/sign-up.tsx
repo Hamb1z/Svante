@@ -41,7 +41,7 @@ export default function SignUp() {
     <SafeAreaView style={s.safe}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
-          <Text style={s.brand}>GIGLINK SVERIGE</Text>
+          <Text style={s.brand}>SERVORA</Text>
           <Text style={s.h1}>Skapa konto</Text>
           <Text style={s.sub}>Du måste vara minst 18 år för att använda appen.</Text>
 

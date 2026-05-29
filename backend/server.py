@@ -78,8 +78,9 @@ class JobCreate(BaseModel):
     location_name: str = Field(max_length=200)
     lat: float
     lng: float
-    estimated_time: str = Field(max_length=80)  # t.ex. "ca 2 timmar"
+    estimated_time: str = Field(max_length=80)
     image_b64: Optional[str] = ""
+    is_premium: bool = False
 
     @field_validator("category")
     @classmethod
@@ -87,6 +88,11 @@ class JobCreate(BaseModel):
         if c not in CATEGORIES:
             raise ValueError(f"Ogiltig kategori. Tillåtna: {CATEGORIES}")
         return c
+
+
+class LocationUpdate(BaseModel):
+    lat: float
+    lng: float
 
 
 class MessageCreate(BaseModel):
@@ -182,6 +188,7 @@ def job_to_out(j: dict) -> dict:
         "id": j["id"], "title": j["title"], "description": j["description"], "pay": j["pay"],
         "category": j["category"], "location_name": j["location_name"], "lat": j["lat"], "lng": j["lng"],
         "estimated_time": j.get("estimated_time", ""), "image_b64": j.get("image_b64", ""),
+        "is_premium": j.get("is_premium", False),
         "status": j["status"], "poster_id": j["poster_id"], "poster_name": j["poster_name"],
         "worker_id": j.get("worker_id"), "worker_name": j.get("worker_name"),
         "created_at": j["created_at"],
@@ -191,7 +198,7 @@ def job_to_out(j: dict) -> dict:
 # ---------- Routes ----------
 @api.get("/")
 async def root():
-    return {"message": "GigLink Sverige API"}
+    return {"message": "Servora API"}
 
 
 @api.get("/categories")
@@ -263,7 +270,20 @@ async def get_user(uid: str, user=Depends(current_user)):
     u = await db.users.find_one({"id": uid}, {"_id": 0, "password": 0})
     if not u:
         raise HTTPException(404, "Användare ej hittad")
-    return user_to_out(u)
+    out = user_to_out(u)
+    out["current_lat"] = u.get("current_lat")
+    out["current_lng"] = u.get("current_lng")
+    out["location_updated_at"] = u.get("location_updated_at")
+    return out
+
+
+@api.post("/users/me/location")
+async def update_location(body: LocationUpdate, user=Depends(current_user)):
+    await db.users.update_one({"id": user["id"]}, {"$set": {
+        "current_lat": body.lat, "current_lng": body.lng,
+        "location_updated_at": datetime.now(timezone.utc),
+    }})
+    return {"ok": True}
 
 
 # ---- Jobs ----
@@ -274,6 +294,7 @@ async def create_job(body: JobCreate, user=Depends(current_user)):
         "id": jid, "title": body.title, "description": body.description, "pay": body.pay,
         "category": body.category, "location_name": body.location_name, "lat": body.lat, "lng": body.lng,
         "estimated_time": body.estimated_time, "image_b64": body.image_b64 or "",
+        "is_premium": body.is_premium,
         "status": "open", "poster_id": user["id"], "poster_name": user["name"],
         "worker_id": None, "worker_name": None,
         "created_at": datetime.now(timezone.utc),

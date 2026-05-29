@@ -104,14 +104,20 @@ export default function JobDetail() {
       <View style={s.topbar}>
         <TouchableOpacity testID="back-btn" onPress={() => router.back()} style={s.iconBtn}><Ionicons name="chevron-back" size={22} color={C.text} /></TouchableOpacity>
         <Text style={s.topTitle}>Jobbdetaljer</Text>
-        <TouchableOpacity testID="report-btn" onPress={report} style={s.iconBtn}><Ionicons name="flag-outline" size={20} color={C.red} /></TouchableOpacity>
+        <View style={{ flexDirection: "row", gap: 6 }}>
+          <TouchableOpacity testID="job-map-btn" onPress={() => router.push(`/job/${job!.id}/map`)} style={s.iconBtn}><Ionicons name="map-outline" size={20} color={C.accent} /></TouchableOpacity>
+          <TouchableOpacity testID="report-btn" onPress={report} style={s.iconBtn}><Ionicons name="flag-outline" size={20} color={C.red} /></TouchableOpacity>
+        </View>
       </View>
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={{ paddingBottom: 140 }}>
           {job.image_b64 ? <Image source={{ uri: job.image_b64 }} style={s.heroImg} /> : null}
           <View style={{ padding: SP.lg, gap: SP.sm }}>
-            <View style={[s.statusPill, statusColor(job.status)]}><Text style={s.statusText}>{STATUS_SV[job.status] || job.status.toUpperCase()}</Text></View>
+            <View style={{ flexDirection: "row", gap: SP.sm, alignItems: "center" }}>
+              <View style={[s.statusPill, statusColor(job.status)]}><Text style={s.statusText}>{STATUS_SV[job.status] || job.status.toUpperCase()}</Text></View>
+              {job.is_premium ? <View style={[s.statusPill, { backgroundColor: "#FFD700" }]}><Text style={[s.statusText, { color: "#000" }]}>⚡ PREMIUM · BRÅDSKANDE</Text></View> : null}
+            </View>
             <Text style={s.title}>{job.title}</Text>
             <Text style={s.pay}>{job.pay.toFixed(0)} kr</Text>
 

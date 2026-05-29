@@ -25,7 +25,7 @@ export default function SignIn() {
     <SafeAreaView style={s.safe}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
-          <Text style={s.brand}>GIGLINK SVERIGE</Text>
+          <Text style={s.brand}>SERVORA</Text>
           <Text style={s.h1}>Välkommen{"\n"}tillbaka</Text>
           <Text style={s.sub}>Logga in för att hitta eller lägga upp uppdrag i ditt närområde.</Text>
 

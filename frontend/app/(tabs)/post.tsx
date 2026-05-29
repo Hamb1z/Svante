@@ -20,6 +20,7 @@ export default function PostJob() {
   const [lng, setLng] = useState("18.0686");
   const [time, setTime] = useState("");
   const [imageB64, setImageB64] = useState<string>("");
+  const [premium, setPremium] = useState(false);
   const [busy, setBusy] = useState(false);
 
   async function pickImage() {
@@ -37,10 +38,10 @@ export default function PostJob() {
         body: JSON.stringify({
           title, description: desc, pay: parseFloat(pay), category: cat, location_name: loc,
           lat: parseFloat(lat) || 0, lng: parseFloat(lng) || 0,
-          estimated_time: time, image_b64: imageB64,
+          estimated_time: time, image_b64: imageB64, is_premium: premium,
         }),
       });
-      setTitle(""); setDesc(""); setPay(""); setLoc(""); setTime(""); setImageB64("");
+      setTitle(""); setDesc(""); setPay(""); setLoc(""); setTime(""); setImageB64(""); setPremium(false);
       router.push(`/job/${j.id}`);
     } catch (e: any) { Alert.alert("Fel", e.message); } finally { setBusy(false); }
   }
@@ -87,6 +88,17 @@ export default function PostJob() {
           <Text style={s.label}>BERÄKNAD TID</Text>
           <TextInput testID="time-input" style={s.input} value={time} onChangeText={setTime} placeholder="t.ex. ca 2 timmar" placeholderTextColor={C.textSub} />
 
+          <TouchableOpacity testID="premium-toggle" style={[s.premiumBox, premium && s.premiumActive]} onPress={() => setPremium(!premium)}>
+            <View style={s.premiumLeft}>
+              <Ionicons name="flash" size={22} color={premium ? "#000" : "#B7791F"} />
+              <View style={{ flex: 1 }}>
+                <Text style={[s.premiumTitle, premium && { color: "#000" }]}>⚡ PREMIUM-JOBB</Text>
+                <Text style={[s.premiumDesc, premium && { color: "#000" }]}>Brådskande · gulmarkeras · syns högst upp · högre chans till mer betalt</Text>
+              </View>
+            </View>
+            <View style={[s.checkBox, premium && s.checkBoxActive]}>{premium ? <Ionicons name="checkmark" size={16} color="#000" /> : null}</View>
+          </TouchableOpacity>
+
           <Text style={s.label}>PLATS (STAD / OMRÅDE)</Text>
           <TextInput testID="loc-input" style={s.input} value={loc} onChangeText={setLoc} placeholder="t.ex. Södermalm, Stockholm" placeholderTextColor={C.textSub} />
 
@@ -127,4 +139,11 @@ const s = StyleSheet.create({
   catTextActive: { color: "#fff" },
   btn: { backgroundColor: C.accent, paddingVertical: 16, borderRadius: R.pill, alignItems: "center", marginTop: SP.xl },
   btnText: { color: "#fff", fontWeight: "800", fontSize: 16 },
+  premiumBox: { marginTop: SP.lg, flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: SP.md, borderRadius: R.lg, borderWidth: 2, borderColor: "#FFD700", backgroundColor: "#FFFBEB", gap: SP.md },
+  premiumActive: { backgroundColor: "#FFD700", borderColor: "#FFD700" },
+  premiumLeft: { flexDirection: "row", alignItems: "center", gap: SP.md, flex: 1 },
+  premiumTitle: { fontWeight: "900", fontSize: 13, color: "#B7791F", letterSpacing: 1 },
+  premiumDesc: { fontSize: 12, color: "#92400E", marginTop: 2 },
+  checkBox: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: "#B7791F", alignItems: "center", justifyContent: "center" },
+  checkBoxActive: { backgroundColor: "#fff", borderColor: "#000" },
 });
