@@ -2,11 +2,12 @@ import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/src/contexts/AuthContext";
 import { Redirect } from "expo-router";
-import { C } from "@/src/theme";
+import { useTheme } from "@/src/theme";
 import { View } from "react-native";
 
 export default function TabsLayout() {
   const { user, loading } = useAuth();
+  const { C } = useTheme();
   if (loading) return <View style={{ flex: 1, backgroundColor: C.bg }} />;
   if (!user) return <Redirect href="/sign-in" />;
 

@@ -9,6 +9,7 @@ import { C, R, SP } from "@/src/theme";
 
 export default function Profile() {
   const { user, signOut, token, refresh } = useAuth();
+  const { mode, toggle } = useTheme();
   const router = useRouter();
   const [ratings, setRatings] = useState<any[]>([]);
   const [friendsCount, setFriendsCount] = useState(0);
@@ -98,6 +99,17 @@ export default function Profile() {
           </View>
         ))}
 
+        <TouchableOpacity testID="theme-toggle" style={s.settingRow} onPress={toggle}>
+          <Ionicons name={mode === "dark" ? "moon" : "sunny"} size={22} color={mode === "dark" ? "#FFD700" : C.orange} />
+          <View style={{ flex: 1 }}>
+            <Text style={s.settingTitle}>{mode === "dark" ? "Mörkt läge på" : "Mörkt läge av"}</Text>
+            <Text style={s.settingDesc}>Tryck för att byta tema</Text>
+          </View>
+          <View style={[s.toggleSwitch, mode === "dark" && s.toggleSwitchOn]}>
+            <View style={[s.toggleKnob, mode === "dark" && s.toggleKnobOn]} />
+          </View>
+        </TouchableOpacity>
+
         <TouchableOpacity testID="signout-btn" style={s.signOutBtn} onPress={() => {
           Alert.alert("Logga ut", "Är du säker?", [
             { text: "Avbryt", style: "cancel" },
@@ -153,4 +165,11 @@ const s = StyleSheet.create({
   reviewText: { color: C.textSub, fontSize: 14 },
   signOutBtn: { borderWidth: 1, borderColor: C.red, borderRadius: R.pill, paddingVertical: 14, alignItems: "center", marginTop: SP.xl },
   signOutText: { color: C.red, fontWeight: "800", fontSize: 16 },
+  settingRow: { flexDirection: "row", alignItems: "center", gap: SP.md, padding: SP.md, backgroundColor: C.bgSoft, borderRadius: R.lg, marginTop: SP.xl },
+  settingTitle: { fontWeight: "800", color: C.text, fontSize: 15 },
+  settingDesc: { fontSize: 12, color: C.textSub, marginTop: 2 },
+  toggleSwitch: { width: 48, height: 28, borderRadius: 14, backgroundColor: C.border, padding: 2, justifyContent: "center" },
+  toggleSwitchOn: { backgroundColor: C.accent },
+  toggleKnob: { width: 24, height: 24, borderRadius: 12, backgroundColor: "#fff" },
+  toggleKnobOn: { alignSelf: "flex-end" },
 });

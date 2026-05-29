@@ -47,7 +47,7 @@ export default function JobDetail() {
     } catch {}
     setLoading(false);
   }
-  useEffect(() => { load(); }, [id]);
+  useEffect(() => { if (token) load(); }, [id, token]);
 
   if (loading) return <View style={s.center}><ActivityIndicator color={C.accent} /></View>;
   if (!job) return <View style={s.center}><Text>Jobb ej hittat</Text></View>;
